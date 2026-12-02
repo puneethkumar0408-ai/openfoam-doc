@@ -1,0 +1,61 @@
+#!/bin/bash
+#PBS -q small
+#PBS -N coConRot3
+#PBS -l select=1:ncpus=112:mem=256gb:mpiprocs=112
+#PBS -l walltime=96:00:00
+#PBS -l place=pack
+#PBS -j oe
+#PBS -o propeller.out
+
+# Source Spack environment
+source /apps/spack/v0.23/share/spack/setup-env.sh
+
+# Load the required module
+spack load openfoam@2312
+
+# Explicitly ensure execution starts in job directory
+cd "$PBS_O_WORKDIR" || exit 1
+
+# --- 1. Rotor Mesh Processing ---
+# cd ../Rotors || { echo "Directory ../Rotors not found!" >&2; exit 1; }
+# fluent3DMeshToFoam rotors.msh > log.rotor 2>&1
+# checkMesh >> log.rotor 2>&1
+
+# --- 2. Background Mesh & Merging ---
+# cd "$PBS_O_WORKDIR" || exit 1
+
+# fluent3DMeshToFoam Background.msh > log.bg 2>&1
+# checkMesh >> log.bg 2>&1
+
+# mergeMeshes . ../Rotors -overwrite > log.merge 2>&1
+# bash BoundaryCorrections.sh >> log.merge 2>&1
+
+# --- 3. Pre-Processing ---
+echo "Starting checkMesh..." > log.status
+checkMesh > log.cMesh 2>&1
+topoSet >> log.cMesh 2>&1
+# setFields >> log.cMesh 2>&1
+
+# --- 4. Mesh Decomposition ---
+echo "Starting mesh decomposition..." > log.status
+decomposePar -force > log.decomposePar 2>&1
+
+# --- 5. Parallel Solver ---
+echo "Starting pimpleFoam solver..." >> log.status
+
+# Transient solver execution (use overPimpleDyMFoam if overset interpolation is active)
+mpirun -np 112 pimpleFoam -parallel > log.pimp 2>&1
+
+# CRITICAL FIX: Capture the exit status of the solver immediately
+SOLVER_STATUS=$?
+
+# 3. Reconstruct the case (Only if the solver completed successfully)
+if [ $SOLVER_STATUS -eq 0 ]; then
+    echo "Solver finished successfully. Starting reconstruction..." >> log.status
+    mpirun -np 112 redistributePar -reconstruct -parallel > log.reconstructPar 2>&1
+    echo "Job complete!" >> log.status
+else
+    echo "Solver failed with exit code $SOLVER_STATUS. Skipping reconstruction. Check log.pimp for errors." >> log.status
+    exit 1
+fi
+

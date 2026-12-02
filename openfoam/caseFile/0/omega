@@ -1,0 +1,89 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2312                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    arch        "LSB;label=32;scalar=64";
+    class       volScalarField;
+    location    "0";
+    object      omega;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 0 -1 0 0 0 0];
+
+internalField   uniform 36;
+
+boundaryField
+{
+    inlet
+    {
+        type            inletOutlet;
+        inletValue      uniform 36;
+        value           uniform 36;
+    }
+    outlet
+    {
+        type            inletOutlet;
+        inletValue      uniform 36;
+        value           uniform 36;
+    }
+    external
+    {
+        type            inletOutlet;
+        inletValue      uniform 36;
+        value           uniform 36;
+    }
+    ami2Top
+    {
+        type            cyclicAMI;
+        value           uniform 36;
+    }
+    ami2Bottom
+    {
+        type            cyclicAMI;
+        value           uniform 36;
+    }
+    ami1Top
+    {
+        type            cyclicAMI;
+        value           uniform 36;
+    }
+    ami1Bottom
+    {
+        type            cyclicAMI;
+        value           uniform 36;
+    }
+    wallsTop
+    {
+        type            omegaWallFunction;
+        blending        binomial;
+        n               2;
+        value           uniform 36;
+    }
+    wallsBottom
+    {
+        type            omegaWallFunction;
+        blending        binomial;
+        n               2;
+        value           uniform 36;
+    }
+    mamiTop
+    {
+        type            cyclicAMI;
+        value           uniform 36;
+    }
+    mamiBottom
+    {
+        type            cyclicAMI;
+        value           uniform 36;
+    }
+}
+
+// ************************************************************************* //

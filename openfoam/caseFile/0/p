@@ -1,0 +1,83 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2312                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    arch        "LSB;label=32;scalar=64";
+    class       volScalarField;
+    location    "0";
+    object      p;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 2 -2 0 0 0 0];
+
+internalField   uniform 0;
+
+boundaryField
+{
+    inlet
+    {
+        type            totalPressure;
+	p0 		 uniform 0;
+	value		uniform 0;
+    }
+    outlet
+    {
+        type            fixedValue;
+        value           uniform 0;
+    }
+    external
+    {
+    	type            totalPressure;
+        p0               uniform 0;
+        value           uniform 0;
+	}
+    ami2Top
+    {
+        type            cyclicAMI;
+        value           uniform 0;
+    }
+    ami2Bottom
+    {
+        type            cyclicAMI;
+        value           uniform 0;
+    }
+    ami1Top
+    {
+        type            cyclicAMI;
+        value           uniform 0;
+    }
+    ami1Bottom
+    {
+        type            cyclicAMI;
+        value           uniform 0;
+    }
+    wallsTop
+    {
+        type            zeroGradient;
+    }
+    wallsBottom
+    {
+        type            zeroGradient;
+    }
+    mamiTop
+    {
+        type            cyclicAMI;
+        value           uniform 0;
+    }
+    mamiBottom
+    {
+        type            cyclicAMI;
+        value           uniform 0;
+    }
+}
+
+
+// ************************************************************************* //

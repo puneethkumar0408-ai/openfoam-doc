@@ -1,0 +1,29 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      samplePlane;
+}
+
+type                surfaces;
+libs                (sampling);
+
+interpolationScheme cellPoint;
+surfaceFormat       vtk;
+fields              (vorticity);
+
+surfaces
+(
+    planeX003
+    {
+        type        cuttingPlane;
+        planeType   pointAndNormal;
+        pointAndNormalDict
+        {
+            point   (0 0 0);
+            normal  (1 0 0);
+        }
+        interpolate false;
+    }
+);
